@@ -4,10 +4,60 @@ import { withBase } from "vitepress";
 
 const isLoading = ref(true);
 const errorMessage = ref("");
-const countdown = ref(5);
 
 const apiUrl = computed(() => withBase("/api/download?format=json"));
 const retryUrl = computed(() => withBase("/api/download"));
+
+function normalizeErrorMessage(value) {
+    if (!value) {
+        return "解析下载链接失败";
+    }
+
+    if (typeof value === "string") {
+        return value;
+    }
+
+    if (value instanceof Error && typeof value.message === "string") {
+        return value.message;
+    }
+
+    if (
+        typeof value === "object" &&
+        "error" in value &&
+        typeof value.error === "string"
+    ) {
+        return value.error;
+    }
+
+    if (
+        typeof value === "object" &&
+        "message" in value &&
+        typeof value.message === "string"
+    ) {
+        return value.message;
+    }
+
+    try {
+        return JSON.stringify(value);
+    } catch {
+        return "解析下载链接失败";
+    }
+}
+
+async function parseApiResponse(response) {
+    const contentType = response.headers.get("content-type") || "";
+
+    if (contentType.includes("application/json")) {
+        return await response.json();
+    }
+
+    const text = await response.text();
+    return {
+        error: text
+            ? `接口返回了非 JSON 内容：${text.slice(0, 120)}`
+            : "接口返回为空",
+    };
+}
 
 async function startDownload() {
     isLoading.value = true;
@@ -20,15 +70,14 @@ async function startDownload() {
             },
         });
 
-        const payload = await response.json();
+        const payload = await parseApiResponse(response);
         if (!response.ok || !payload.url) {
-            throw new Error(payload.error || "解析下载链接失败");
+            throw new Error(normalizeErrorMessage(payload));
         }
 
         window.location.replace(payload.url);
     } catch (error) {
-        errorMessage.value =
-            error instanceof Error ? error.message : "解析下载链接失败";
+        errorMessage.value = normalizeErrorMessage(error);
     } finally {
         isLoading.value = false;
     }
@@ -36,13 +85,6 @@ async function startDownload() {
 
 onMounted(() => {
     startDownload();
-
-    const timer = setInterval(() => {
-        countdown.value--;
-        if (countdown.value <= 0) {
-            clearInterval(timer);
-        }
-    }, 1000);
 });
 </script>
 
@@ -50,7 +92,7 @@ onMounted(() => {
     <div class="download-redirect">
         <div class="download-redirect__content">
             <p v-if="isLoading" class="download-redirect__status">
-                将在 {{ countdown }} 秒内开始下载，请稍候…
+                正在解析蓝奏云下载地址，请稍候…
             </p>
             <template v-else-if="errorMessage">
                 <p
