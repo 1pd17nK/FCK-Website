@@ -1,0 +1,6 @@
+[
+  {
+    "label": "dev",
+    "command": "npm run docs:dev",
+  },
+]

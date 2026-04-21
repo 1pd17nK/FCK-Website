@@ -1,0 +1,58 @@
+/* Red theme color overrides */
+:root {
+    --vp-c-brand-1: #e53935;
+    --vp-c-brand-2: #c62828;
+    --vp-c-brand-3: #b71c1c;
+    --vp-c-brand-soft: rgba(229, 57, 53, 0.14);
+}
+
+/* Dark mode red theme */
+.dark {
+    --vp-c-brand-1: #ef5350;
+    --vp-c-brand-2: #e53935;
+    --vp-c-brand-3: #c62828;
+    --vp-c-brand-soft: rgba(239, 83, 80, 0.14);
+}
+
+/* Hero image glow effect */
+.image-src {
+    animation: glow-pulse 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 15px rgba(229, 57, 53, 0.35))
+        drop-shadow(0 0 30px rgba(229, 57, 53, 0.18))
+        drop-shadow(0 0 45px rgba(229, 57, 53, 0.08));
+}
+
+@keyframes glow-pulse {
+    0%,
+    100% {
+        filter: drop-shadow(0 0 15px rgba(229, 57, 53, 0.35))
+            drop-shadow(0 0 30px rgba(229, 57, 53, 0.18))
+            drop-shadow(0 0 45px rgba(229, 57, 53, 0.08));
+    }
+    50% {
+        filter: drop-shadow(0 0 22px rgba(229, 57, 53, 0.5))
+            drop-shadow(0 0 40px rgba(229, 57, 53, 0.28))
+            drop-shadow(0 0 60px rgba(229, 57, 53, 0.12));
+    }
+}
+
+.dark .image-src {
+    animation: glow-pulse-dark 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 18px rgba(239, 83, 80, 0.4))
+        drop-shadow(0 0 35px rgba(239, 83, 80, 0.22))
+        drop-shadow(0 0 50px rgba(239, 83, 80, 0.1));
+}
+
+@keyframes glow-pulse-dark {
+    0%,
+    100% {
+        filter: drop-shadow(0 0 18px rgba(239, 83, 80, 0.4))
+            drop-shadow(0 0 35px rgba(239, 83, 80, 0.22))
+            drop-shadow(0 0 50px rgba(239, 83, 80, 0.1));
+    }
+    50% {
+        filter: drop-shadow(0 0 25px rgba(239, 83, 80, 0.55))
+            drop-shadow(0 0 45px rgba(239, 83, 80, 0.32))
+            drop-shadow(0 0 65px rgba(239, 83, 80, 0.15));
+    }
+}
